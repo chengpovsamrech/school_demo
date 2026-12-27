@@ -1,181 +1,149 @@
-
 @extends('layouts.app')
 
-@section('title', 'គ្រប់គ្រងកម្រិតថ្នាក់')
+@section('title', 'គ្រប់គ្រងប្រភេទស្នាក់នៅ')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/student_stay/index.css') }}">
+@endpush
 
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="container-fluid student-stay-page py-4">
 
-    {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    {{-- PAGE HEADER --}}
+    <div class="student-stay-header">
 
-        <div>
-            <h3 class="fw-bold mb-1">
-                <i class="bi bi-layers-fill text-primary me-2"></i>
-                គ្រប់គ្រងកម្រិតថ្នាក់
-            </h3>
-            <p class="text-muted mb-0">
-                បញ្ជីកម្រិតថ្នាក់ និងលេខថ្នាក់
-            </p>
+        <div class="student-stay-header-info">
+
+            <div class="student-stay-title-icon">
+                <i class="bi bi-house-door"></i>
+            </div>
+
+            <div>
+                <h2 class="student-stay-title">
+                    គ្រប់គ្រងប្រភេទស្នាក់នៅ
+                </h2>
+
+                <p class="student-stay-subtitle">
+                    គ្រប់គ្រងប្រភេទស្នាក់នៅរបស់សិស្ស
+                </p>
+            </div>
+
         </div>
 
-        <a href="{{ route('classlevels.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i>
-            បន្ថែមកម្រិតថ្នាក់
+        <a href="{{ route('student-stays.create') }}" class="btn-add-student-stay">
+
+            <i class="bi bi-plus-circle"></i>
+            បន្ថែមថ្មី
+
         </a>
 
     </div>
 
+    {{-- MAIN CARD --}}
+    <div class="student-stay-card">
 
-    {{-- SUMMARY --}}
-    <div class="row g-3 mb-4">
+        {{-- CARD HEADER --}}
+        <div class="student-stay-card-header">
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កម្រិតថ្នាក់សរុប</div>
-                        <h3 class="fw-bold mb-0">{{ $classLevels->total() }}</h3>
-                    </div>
-                    <i class="bi bi-layers fs-1 text-primary"></i>
+            <div class="student-stay-card-heading">
+
+                <div class="student-stay-heading-icon">
+                    <i class="bi bi-list-ul"></i>
                 </div>
-            </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កំពុងដំណើរការ</div>
-                        <h3 class="fw-bold text-success mb-0">
-                            {{ $classLevels->where('status', true)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-check-circle fs-1 text-success"></i>
+                <div>
+                    <h5>បញ្ជីប្រភេទស្នាក់នៅ</h5>
+
+                    <span>
+                        ព័ត៌មានប្រភេទស្នាក់នៅទាំងអស់
+                    </span>
                 </div>
+
             </div>
+
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">បានបិទ</div>
-                        <h3 class="fw-bold text-danger mb-0">
-                            {{ $classLevels->where('status', false)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-x-circle fs-1 text-danger"></i>
-                </div>
-            </div>
-        </div>
+        {{-- TABLE --}}
+        <div class="student-stay-table-wrapper">
 
-    </div>
+            <table class="table student-stay-table">
 
+                <thead>
+                    <tr>
+                        <th class="text-center">ល.រ</th>
+                        <th>ឈ្មោះប្រភេទស្នាក់នៅ</th>
+                        <th class="text-center">សកម្មភាព</th>
+                    </tr>
+                </thead>
 
-    {{-- TABLE --}}
-    <div class="card border-0 shadow-sm">
+                <tbody>
 
-        <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">បញ្ជីកម្រិតថ្នាក់</h5>
-        </div>
+                    @forelse ($studentStays as $index => $studentStay)
 
-        <div class="card-body">
+                    @php
+                    $isUsed = $studentStay->students_count > 0;
+                    @endphp
 
-            <div class="table-responsive">
+                    <tr>
 
-                <table class="table table-hover table-bordered align-middle mb-0">
+                        <td class="text-center">
+                            {{ $index + 1 }}
+                        </td>
 
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-center" width="60">ល.រ</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (ខ្មែរ)</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (អារ៉ាប់)</th>
-                            <th class="text-center">Grade Start</th>
-                            <th class="text-center">Grade End</th>
-                            <th class="text-center">ចំនួនថ្នាក់</th>
-                            <th class="text-center">ស្ថានភាព</th>
-                            <th class="text-center" width="130">សកម្មភាព</th>
-                        </tr>
-                    </thead>
+                        <td>
+                            {{ $studentStay->name }}
+                        </td>
 
-                    <tbody>
+                        <td class="student-stay-actions">
 
-                        @forelse($classLevels as $index => $level)
+                            {{-- EDIT --}}
+                            <a href="{{ route('student-stays.edit', $studentStay->student_stay_id) }}" class="btn btn-warning" title="កែប្រែ">
 
-                        <tr>
+                                <i class="bi bi-pencil-square"></i>
 
-                            <td class="text-center">
-                                {{ $classLevels->firstItem() + $index }}
-                            </td>
+                            </a>
 
-                            <td class="fw-semibold">
-                                {{ $level->level_name_kh }}
-                            </td>
+                            {{-- DELETE --}}
+                            @if ($isUsed)
 
-                            <td dir="rtl">
-                                {{ $level->level_name_arab ?? '-' }}
-                            </td>
+                            <span class="student-stay-delete-wrapper" data-name="{{ $studentStay->name }}" data-students-count="{{ $studentStay->students_count }}">
 
-                            <td class="text-center">
-                                {{ $level->grade_start }}
-                            </td>
+                                <button type="button" class="btn student-stay-delete-disabled" disabled title="មិនអាចលុបបាន">
 
-                            <td class="text-center">
-                                {{ $level->grade_end }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $level->grade_end - $level->grade_start + 1 }}
-                            </td>
-
-                            <td class="text-center">
-                                @if($level->status)
-                                    <span class="badge bg-success">សកម្ម</span>
-                                @else
-                                    <span class="badge bg-danger">មិនសកម្ម</span>
-                                @endif
-                            </td>
-
-                            <td class="text-center">
-
-                                <a href="{{ route('classlevels.edit', $level->classlevel_id) }}"
-                                   class="btn btn-sm btn-warning"
-                                   title="កែប្រែ">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
-
-                                <button type="button"
-                                        class="btn btn-sm btn-danger"
-                                        onclick="removeClassLevel({{ $level->classlevel_id }})"
-                                        title="លុប">
                                     <i class="bi bi-trash"></i>
+
                                 </button>
 
-                            </td>
+                            </span>
 
-                        </tr>
+                            @else
 
-                        @empty
+                            <button type="button" class="btn student-stay-delete-active btn-delete-student-stay" data-id="{{ $studentStay->student_stay_id }}" data-name="{{ $studentStay->name }}" title="លុប">
 
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
-                                មិនទាន់មានទិន្នន័យកម្រិតថ្នាក់ទេ។
-                            </td>
-                        </tr>
+                                <i class="bi bi-trash"></i>
 
-                        @endforelse
+                            </button>
 
-                    </tbody>
+                            @endif
 
-                </table>
+                        </td>
 
-            </div>
+                    </tr>
 
-            <div class="d-flex justify-content-end mt-3">
-                {{ $classLevels->links() }}
-            </div>
+                    @empty
+
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">
+                            មិនមានទិន្នន័យប្រភេទស្នាក់នៅទេ
+                        </td>
+                    </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
 
         </div>
 
@@ -186,6 +154,6 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/api/classlevel_api.js') }}"></script>
-<script src="{{ asset('js/cud/classlevel_cud.js') }}"></script>
+<script src="{{ asset('js/api/student_stay_api.js') }}"></script>
+<script src="{{ asset('js/cud/student_stay_cud.js') }}"></script>
 @endpush

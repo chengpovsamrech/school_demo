@@ -1,140 +1,102 @@
 @extends('layouts.app')
 
-@section('title', 'បន្ថែមកម្រិតថ្នាក់')
+@section('title', 'បន្ថែមប្រភេទស្នាក់នៅ')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/student_stay/create.css') }}">
+@endpush
 
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="container-fluid student-stay-page py-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    {{-- PAGE HEADER --}}
+    <div class="student-stay-header">
 
-        <div>
-            <h3 class="fw-bold mb-1">
-                <i class="bi bi-plus-circle text-primary me-2"></i>
-                បន្ថែមកម្រិតថ្នាក់
-            </h3>
-            <p class="text-muted mb-0">បញ្ចូលព័ត៌មានកម្រិតថ្នាក់ថ្មី</p>
+        <div class="student-stay-header-info">
+
+            <div class="student-stay-title-icon">
+                <i class="bi bi-house-add"></i>
+            </div>
+
+            <div>
+                <h2 class="student-stay-title">
+                    បន្ថែមប្រភេទស្នាក់នៅ
+                </h2>
+
+                <p class="student-stay-subtitle">
+                    បញ្ចូលព័ត៌មានប្រភេទស្នាក់នៅថ្មី
+                </p>
+            </div>
+
         </div>
 
-        <a href="{{ route('classlevels.index') }}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>
+        <a href="{{ route('student-stays.index') }}" class="btn-back-student-stay">
+
+            <i class="bi bi-arrow-left"></i>
             ត្រឡប់ក្រោយ
+
         </a>
 
     </div>
 
+    {{-- MAIN CARD --}}
+    <div class="student-stay-card">
 
-    <div class="card border-0 shadow-sm">
+        <div class="student-stay-card-header">
 
-        <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">ព័ត៌មានកម្រិតថ្នាក់</h5>
+            <div class="student-stay-card-heading">
+
+                <div class="student-stay-heading-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+
+                <div>
+                    <h5>ព័ត៌មានប្រភេទស្នាក់នៅ</h5>
+
+                    <span>
+                        សូមបញ្ចូលឈ្មោះប្រភេទស្នាក់នៅ
+                    </span>
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="card-body p-4">
+        {{-- FORM --}}
+        <div class="student-stay-form-wrapper">
 
-            <div id="classLevelAlert" class="alert d-none"></div>
+            <div id="studentStayErrors" class="alert alert-danger d-none"></div>
 
-            <form id="classLevelCreateForm">
+            <form id="studentStayForm" data-mode="create">
 
                 @csrf
 
-                <div class="row g-3">
+                <div class="mb-4">
 
-                    {{-- KHMER NAME --}}
-                    <div class="col-md-6">
+                    <label for="student_stay_name" class="form-label">
+                        ឈ្មោះប្រភេទស្នាក់នៅ
+                        <span class="text-danger">*</span>
+                    </label>
 
-                        <label class="form-label fw-semibold">
-                            ឈ្មោះកម្រិតថ្នាក់ (ខ្មែរ)
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <input type="text" name="level_name_kh" class="form-control" placeholder="ឧ. បឋមសិក្សា" required>
-
-                        <small class="text-danger" data-error="level_name_kh"></small>
-
-                    </div>
-
-
-                    {{-- ARABIC NAME --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label fw-semibold">
-                            ឈ្មោះកម្រិតថ្នាក់ (អារ៉ាប់)
-                        </label>
-
-                        <input type="text" name="level_name_arab" class="form-control text-end" dir="rtl" placeholder="اسم المستوى">
-
-                        <small class="text-danger" data-error="level_name_arab"></small>
-
-                    </div>
-
-
-                    {{-- GRADE START --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label fw-semibold">
-                            Grade Start
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <input type="number" name="grade_start" class="form-control" min="0" max="12" placeholder="0" required>
-
-                        <small class="text-danger" data-error="grade_start"></small>
-
-                    </div>
-
-
-                    {{-- GRADE END --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label fw-semibold">
-                            Grade End
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <input type="number" name="grade_end" class="form-control" min="0" max="12" placeholder="6" required>
-
-                        <small class="text-danger" data-error="grade_end"></small>
-
-                    </div>
-
-
-                    {{-- STATUS --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label fw-semibold">
-                            ស្ថានភាព
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <select name="status" class="form-select" required>
-                            <option value="1" selected>សកម្ម</option>
-                            <option value="0">មិនសកម្ម</option>
-                        </select>
-
-                        <small class="text-danger" data-error="status"></small>
-
-                    </div>
+                    <input type="text" class="form-control" id="student_stay_name" name="name" maxlength="100" placeholder="បញ្ចូលឈ្មោះប្រភេទស្នាក់នៅ" required>
 
                 </div>
 
+                <div class="student-stay-form-actions">
 
-                <hr class="my-4">
+                    <a href="{{ route('student-stays.index') }}" class="btn-cancel-student-stay">
 
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a href="{{ route('classlevels.index') }}" class="btn btn-light border">
+                        <i class="bi bi-x-circle"></i>
                         បោះបង់
+
                     </a>
 
-                    <button type="reset" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i>
-                        សម្អាត
-                    </button>
+                    <button type="submit" class="btn-save-student-stay" id="btnSaveStudentStay">
 
-                    <button type="submit" id="btnSaveClassLevel" class="btn btn-primary">
-                        <i class="bi bi-save me-1"></i>
+                        <i class="bi bi-save"></i>
                         រក្សាទុក
+
                     </button>
 
                 </div>
@@ -150,6 +112,6 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/api/classlevel_api.js') }}"></script>
-<script src="{{ asset('js/cud/classlevel_cud.js') }}"></script>
+<script src="{{ asset('js/api/student_stay_api.js') }}"></script>
+<script src="{{ asset('js/cud/student_stay_cud.js') }}"></script>
 @endpush

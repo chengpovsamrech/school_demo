@@ -1,181 +1,171 @@
 
 @extends('layouts.app')
 
-@section('title', 'គ្រប់គ្រងកម្រិតថ្នាក់')
+@section('title', 'គ្រប់គ្រងប្រភេទសិស្ស')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/student_type/index.css') }}">
+@endpush
 
 @section('content')
 
-<div class="container-fluid py-4">
+<div class="container-fluid student-type-page py-4">
 
-    {{-- HEADER --}}
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    {{-- FLASH MESSAGE --}}
+    <div id="studentTypeFlash"
+         data-success="{{ session('success') }}"
+         data-error="{{ session('error') }}">
+    </div>
 
-        <div>
-            <h3 class="fw-bold mb-1">
-                <i class="bi bi-layers-fill text-primary me-2"></i>
-                គ្រប់គ្រងកម្រិតថ្នាក់
-            </h3>
-            <p class="text-muted mb-0">
-                បញ្ជីកម្រិតថ្នាក់ និងលេខថ្នាក់
-            </p>
+    {{-- PAGE HEADER --}}
+    <div class="student-type-header">
+
+        <div class="student-type-header-info">
+
+            <div class="student-type-title-icon">
+                <i class="bi bi-people-fill"></i>
+            </div>
+
+            <div>
+                <h3 class="student-type-title">
+                    គ្រប់គ្រងប្រភេទសិស្ស
+                </h3>
+
+                <p class="student-type-subtitle">
+                    គ្រប់គ្រង និងតាមដានព័ត៌មានប្រភេទសិស្សរបស់សាលា
+                </p>
+            </div>
+
         </div>
 
-        <a href="{{ route('classlevels.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i>
-            បន្ថែមកម្រិតថ្នាក់
+        <a href="{{ route('student-types.create') }}"
+           class="btn-add-student-type">
+
+            <i class="bi bi-plus-lg"></i>
+            <span>បន្ថែមប្រភេទសិស្ស</span>
+
         </a>
 
     </div>
 
+    {{-- TABLE CARD --}}
+    <div class="student-type-card">
 
-    {{-- SUMMARY --}}
-    <div class="row g-3 mb-4">
+        <div class="student-type-card-header">
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កម្រិតថ្នាក់សរុប</div>
-                        <h3 class="fw-bold mb-0">{{ $classLevels->total() }}</h3>
-                    </div>
-                    <i class="bi bi-layers fs-1 text-primary"></i>
+            <div class="student-type-card-heading">
+
+                <div class="student-type-heading-icon">
+                    <i class="bi bi-people"></i>
                 </div>
-            </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">កំពុងដំណើរការ</div>
-                        <h3 class="fw-bold text-success mb-0">
-                            {{ $classLevels->where('status', true)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-check-circle fs-1 text-success"></i>
+                <div>
+                    <h5>បញ្ជីប្រភេទសិស្ស</h5>
+                    <span>ព័ត៌មានប្រភេទសិស្សទាំងអស់ក្នុងប្រព័ន្ធ</span>
                 </div>
+
             </div>
+
         </div>
 
-        <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">បានបិទ</div>
-                        <h3 class="fw-bold text-danger mb-0">
-                            {{ $classLevels->where('status', false)->count() }}
-                        </h3>
-                    </div>
-                    <i class="bi bi-x-circle fs-1 text-danger"></i>
-                </div>
-            </div>
-        </div>
+        {{-- TABLE --}}
+        <div class="table-responsive student-type-table-wrapper">
 
-    </div>
+            <table class="table student-type-table align-middle mb-0">
 
+                <thead>
+                    <tr>
+                        <th class="text-center student-type-col-number">
+                            ល.រ
+                        </th>
 
-    {{-- TABLE --}}
-    <div class="card border-0 shadow-sm">
+                        <th>ឈ្មោះប្រភេទសិស្ស</th>
 
-        <div class="card-header bg-white py-3">
-            <h5 class="fw-bold mb-0">បញ្ជីកម្រិតថ្នាក់</h5>
-        </div>
+                        <th class="text-center student-type-col-actions">
+                            សកម្មភាព
+                        </th>
+                    </tr>
+                </thead>
 
-        <div class="card-body">
+                <tbody>
 
-            <div class="table-responsive">
+                    @forelse ($studentTypes as $index => $studentType)
 
-                <table class="table table-hover table-bordered align-middle mb-0">
-
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-center" width="60">ល.រ</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (ខ្មែរ)</th>
-                            <th>ឈ្មោះកម្រិតថ្នាក់ (អារ៉ាប់)</th>
-                            <th class="text-center">Grade Start</th>
-                            <th class="text-center">Grade End</th>
-                            <th class="text-center">ចំនួនថ្នាក់</th>
-                            <th class="text-center">ស្ថានភាព</th>
-                            <th class="text-center" width="130">សកម្មភាព</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @forelse($classLevels as $index => $level)
+                        @php
+                            $isUsed = $studentType->students_count > 0;
+                        @endphp
 
                         <tr>
 
                             <td class="text-center">
-                                {{ $classLevels->firstItem() + $index }}
+                                {{ $index + 1 }}
                             </td>
 
-                            <td class="fw-semibold">
-                                {{ $level->level_name_kh }}
+                            <td>
+                                {{ $studentType->name }}
                             </td>
 
-                            <td dir="rtl">
-                                {{ $level->level_name_arab ?? '-' }}
-                            </td>
+                            <td class="student-type-actions">
 
-                            <td class="text-center">
-                                {{ $level->grade_start }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $level->grade_end }}
-                            </td>
-
-                            <td class="text-center">
-                                {{ $level->grade_end - $level->grade_start + 1 }}
-                            </td>
-
-                            <td class="text-center">
-                                @if($level->status)
-                                    <span class="badge bg-success">សកម្ម</span>
-                                @else
-                                    <span class="badge bg-danger">មិនសកម្ម</span>
-                                @endif
-                            </td>
-
-                            <td class="text-center">
-
-                                <a href="{{ route('classlevels.edit', $level->classlevel_id) }}"
-                                   class="btn btn-sm btn-warning"
+                                {{-- EDIT --}}
+                                <a href="{{ route('student-types.edit', $studentType->student_type_id) }}"
+                                   class="btn btn-warning"
                                    title="កែប្រែ">
+
                                     <i class="bi bi-pencil-square"></i>
+
                                 </a>
 
-                                <button type="button"
-                                        class="btn btn-sm btn-danger"
-                                        onclick="removeClassLevel({{ $level->classlevel_id }})"
-                                        title="លុប">
-                                    <i class="bi bi-trash"></i>
-                                </button>
+                                {{-- DELETE --}}
+                                @if ($isUsed)
+
+                                    <span class="student-type-delete-wrapper"
+                                          data-name="{{ $studentType->name }}"
+                                          data-students-count="{{ $studentType->students_count }}"
+                                          title="មិនអាចលុបបានទេ ព្រោះមានសិស្សកំពុងប្រើប្រាស់ប្រភេទនេះ">
+
+                                        <button type="button"
+                                                class="btn student-type-delete-disabled"
+                                                disabled
+                                                aria-label="មិនអាចលុបបាន">
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </span>
+
+                                @else
+
+                                    <button type="button"
+                                            class="btn student-type-delete-active btn-delete-student-type"
+                                            data-id="{{ $studentType->student_type_id }}"
+                                            data-name="{{ $studentType->name }}"
+                                            title="លុប">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                @endif
 
                             </td>
 
                         </tr>
 
-                        @empty
+                    @empty
 
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
-                                មិនទាន់មានទិន្នន័យកម្រិតថ្នាក់ទេ។
+                            <td colspan="3" class="text-center text-muted">
+                                មិនមានទិន្នន័យប្រភេទសិស្សទេ
                             </td>
                         </tr>
 
-                        @endforelse
+                    @endforelse
 
-                    </tbody>
+                </tbody>
 
-                </table>
-
-            </div>
-
-            <div class="d-flex justify-content-end mt-3">
-                {{ $classLevels->links() }}
-            </div>
+            </table>
 
         </div>
 
@@ -186,6 +176,6 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/api/classlevel_api.js') }}"></script>
-<script src="{{ asset('js/cud/classlevel_cud.js') }}"></script>
+<script src="{{ asset('js/api/student_type_api.js') }}"></script>
+<script src="{{ asset('js/cud/student_type_cud.js') }}"></script>
 @endpush
